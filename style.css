@@ -1,0 +1,82 @@
+html,
+body {
+    height: 100vh;
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+body {
+    background-image: url(images/placeholder-homepage.png);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: "Jim Nightshade", cursive;
+}
+
+.btn-container {
+    position: absolute;
+    top: 50vh;
+    left: 5vw;
+    transform: translateY(-50%);
+}
+
+.btn {
+    background: transparent;
+    font-family: "Jim Nightshade", cursive;
+    font-weight: bold;
+    text-shadow: -0.1vw -0.2vw 0 rgb(71, 64, 64);
+    color: bisque;
+    text-align: center;
+    font-size: 4vw;
+    outline: none;
+    border: transparent;
+    padding: 1vh 2vw;
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.5vh;
+    cursor: pointer;
+}
+
+.btn:hover {
+    color: rgb(252, 250, 245);
+}
+
+.sociallinks {
+    position: absolute;
+    bottom: 5vh;
+    left: 5vw;
+    display: flex;
+    gap: 1.5vw;
+    z-index: 10;
+}
+
+.socials {
+    width: 3.5vw;
+    height: 3.5vw;
+    display: block;
+    cursor: pointer;
+}
+
+.socials img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+.socials img:hover {
+    transform: scale(1.1);
+}
+
+.version {
+    position: absolute;
+    bottom: 5.5vh;
+    left: 15vw;
+    margin: 0;
+    color: bisque;
+    font-size: 1.5vw;
+}
