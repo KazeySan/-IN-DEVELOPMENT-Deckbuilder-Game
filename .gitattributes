@@ -1,1 +1,1 @@
-codes/*.js linguist-detectable=true -linguist-generated -linguist-vendored
+codes/**/*.js linguist-detectable=true -linguist-generated -linguist-vendored
