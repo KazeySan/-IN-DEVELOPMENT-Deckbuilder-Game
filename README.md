@@ -1,2 +1,2 @@
 # Encore-Game-Prototype
-Source code of the roguelike deckbuilder game Encore. Coded with KAPLAY.js, normal JS, html and css.
+Source code of the roguelike deckbuilder game Encore. Coded with KAPLAY.js, Vanilla JS, HTML and CSS.
