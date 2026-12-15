@@ -3,6 +3,7 @@ kaplay({
     width: 1280,
     height: 720,
     letterbox: true,
+    stretch: true,
     pixelDensity: Math.min(window.devicePixelRatio || 1, 2),
 });
 setGravity(1300);
