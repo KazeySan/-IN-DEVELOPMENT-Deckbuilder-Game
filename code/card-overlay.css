@@ -1,0 +1,12 @@
+#hand-container {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 15px;
+    color: aliceblue;
+    z-index: 100;
+}
