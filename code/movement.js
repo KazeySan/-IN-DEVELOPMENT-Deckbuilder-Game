@@ -1,4 +1,6 @@
 import "./kaplay.js";
+import { getRandomCard, iscardsopen } from "./card-overlay.js";
+
 
 //ENEMY
 loadSprite("player", "../images/player-sprite.png", {
@@ -41,8 +43,33 @@ export function player(x = 600, y = 510) {
         pos(x, y),
         //PLAYER HITBOX
         area({ shape: DEFAULT_HITBOX }), body(), scale(4.5),
-        anchor("center")
+        anchor("center"),
+        z(10)
     ]);
+
+    //DIMS kaplay when cards are up
+    const dimoverlay = add([
+        rect(width(), height()),
+        pos(0, 0),
+        color(0, 0, 0),
+        opacity(0),
+        fixed(),
+        z(5),
+    ]);
+
+    //VERY IMPORTANT ON UPDATE!!!
+    onUpdate(() => {
+        debug.timeScale = iscardsopen() ? 0.05 : 1;
+        dimoverlay.opacity = iscardsopen() ? 0.6 : 0;
+        player.pos.x = clamp(player.pos.x, 80, width() - 80); //Prevents player from falling offscreen
+        if (isdashing) {
+            player.move(facing * DASH, 0);
+            if (player.curAnim() !== "rightdash" && player.curAnim() !== "leftdash") {
+                if (facing === 1) { player.play("rightdash"); }
+                else { player.play("leftdash"); }
+            }
+        }
+    });
 
     player.onCollide("enemy", () => {
         playerhealth -= 50;
@@ -54,6 +81,7 @@ export function player(x = 600, y = 510) {
 
     //JUMPING MECHANIC
     onKeyPress("space", () => {
+        if (iscardsopen()) return;
         if (canjump && jumps < maxjumps) {
             player.jump();
             jumps++;
@@ -79,21 +107,27 @@ export function player(x = 600, y = 510) {
 
     //MOVING LEFT n RIGHT MECHANIC & ANIMATION
     onKeyDown(["a", "left"], () => {
+        if (jumpsmash || attacking) return;
+        const moveSpeed = iscardsopen() ? SPEED * 0.2 : SPEED;
         facing = -1;
-        player.move(-SPEED, 0);
-        if (player.curAnim() !== "leftwalk" && !attacking) { player.play("leftwalk") };
-        if (player.isGrounded() === false) {
+        player.move(-moveSpeed, 0);
+        if (player.curAnim() !== "leftwalk" && !attacking) { player.play("leftwalk"); }
+        if (!player.isGrounded() && !attacking) { // <--- Add && !attacking here!
             player.stop();
         }
     });
+
     onKeyDown(["d", "right"], () => {
+        if (jumpsmash || attacking) return;
+        const moveSpeed = iscardsopen() ? SPEED * 0.2 : SPEED;
         facing = 1;
-        player.move(SPEED, 0);
-        if (player.curAnim() !== "rightwalk" && !attacking) { player.play("rightwalk") };
-        if (player.isGrounded() === false) {
+        player.move(moveSpeed, 0);
+        if (player.curAnim() !== "rightwalk" && !attacking) { player.play("rightwalk"); }
+        if (!player.isGrounded() && !attacking) { // <--- Add && !attacking here!
             player.stop();
         }
     });
+
     onKeyRelease(["a", "left", "d", "right"], () => {
         if (player.curAnim() === "leftwalk" ||
             player.curAnim() === "rightwalk") {
@@ -105,6 +139,7 @@ export function player(x = 600, y = 510) {
     });
     //JUMPSMASH attack
     onKeyDown(["s", "down"], () => {
+        if (iscardsopen()) return;
         if (!player.isGrounded() && !jumpsmash) {
             jumpsmash = true;
             player.applyImpulse(vec2(0, 2200));
@@ -114,11 +149,13 @@ export function player(x = 600, y = 510) {
 
     //No A or D movement during smash attack
     onKeyDown(["a", "left", "d", "right"], () => {
+        if (iscardsopen()) return;
         if (jumpsmash || attacking) return;
     });
 
     //DASHING MECHANIC
     onKeyPress("shift", () => {
+        if (iscardsopen()) return;
         if (candash && !isdashing) {
             isdashing = true;
             candash = false;
@@ -126,23 +163,16 @@ export function player(x = 600, y = 510) {
             wait(DASHCOOLDOWN, () => { candash = true; });
         }
     });
-    onUpdate(() => {
-        if (isdashing) {
-            player.move(facing * DASH, 0);
-            if (player.curAnim() !== "rightdash" && player.curAnim() !== "leftdash") {
-                if (facing === 1) { player.play("rightdash"); }
-                else { player.play("leftdash"); }
-            }
-        }
-    });
+
     onKeyRelease("shift", () => {
         if (player.curAnim() === "rightdash" || player.curAnim() === "leftdash") {
             if (facing === 1) { player.play("rightidle"); }
             else { player.play("leftidle"); }
         }
     });
-
+    //attacking 
     onMousePress("left", () => {
+        if (iscardsopen()) return;
         if (attacking) return;
         attacking = true;
         player.play("attack");
@@ -155,5 +185,12 @@ export function player(x = 600, y = 510) {
             player.play(facing === 1 ? "rightidle" : "leftidle");
         }
     });
+
+    //Press e to activate bullet time
+    onKeyPress(["e"], () => {
+        if (iscardsopen()) return;
+        getRandomCard();
+    });
+
     return player;
 }

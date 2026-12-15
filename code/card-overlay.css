@@ -10,3 +10,20 @@
     color: aliceblue;
     z-index: 100;
 }
+
+.card {
+    background-color: aliceblue;
+    color: black;
+    border-radius: 10px;
+    text-align: center;
+    width: 10vw;
+    height: 25vh;
+}
+
+.name .desc {
+    padding: 5px;
+}
+
+.desc {
+    margin-top: 10vh;
+}
