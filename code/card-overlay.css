@@ -18,6 +18,9 @@
     text-align: center;
     width: 10vw;
     height: 25vh;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
 
 .name .desc {
