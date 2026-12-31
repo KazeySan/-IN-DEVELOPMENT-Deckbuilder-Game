@@ -34,7 +34,6 @@ export function player(x = 600, y = 510) {
     let canjump = true;
     let jumpsmash = false;
     let attacking = false;
-    let playerhealth = 100;
 
     const DEFAULT_HITBOX = new Rect(vec2(0, 0), 24, 48);
     const ATTACK_HITBOX = new Rect(vec2(0, 0), 45, 60);
@@ -44,7 +43,14 @@ export function player(x = 600, y = 510) {
         //PLAYER HITBOX
         area({ shape: DEFAULT_HITBOX }), body(), scale(4.5),
         anchor("center"),
-        z(10)
+        z(10),
+        //player health decrease
+        {
+            hp: 30,
+            damage(amount) {
+                this.hp -= amount;
+            }
+        }
     ]);
 
     //DIMS kaplay when cards are up
@@ -69,11 +75,7 @@ export function player(x = 600, y = 510) {
                 else { player.play("leftdash"); }
             }
         }
-    });
-
-    player.onCollide("enemy", () => {
-        playerhealth -= 50;
-        if (playerhealth <= 0) {
+        if (player.hp <= 0) {
             destroy(player)
         }
     });

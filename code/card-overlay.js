@@ -8,9 +8,9 @@ import "./movement.js"
 export const iscardsopen = () => ishandactive;
 
 const ALL_CARDS = [
-    { id: "cardflick", name: "Card Flick", desc: "Deals 15 damage.", damage: 15, hits: 1 }, //0
-    { id: "cloakblock", name: "Cloak Block", desc: "Don't lose a life on the next hit." },//1
-    { id: "papercut", name: "Papercut", desc: "Deals 10 damage and -5 focus.", hits: 1 }, //2
+    { id: "cardflick", name: "Card Flick", desc: "Deal 15 damage.", damage: 15, hits: 1 }, //0
+    { id: "cloakblock", name: "Cloak Block", desc: "Parry the next hit." },//1
+    { id: "papercut", name: "Papercut", desc: "Deals 5 damage and 1 damage every second", damage: 5, hits: 1 }, //2
     { id: "rabbitambush", name: "Rabbit Ambush", desc: "3x4 damage", damage: 4, hits: 3 },//3
 ];
 
@@ -25,6 +25,7 @@ const getRandomInt = (min, max) => { return Math.floor(Math.random() * (max - mi
 let deck = [...starting_deck];
 let ishandactive = false;
 let timer;
+
 export function getRandomCard() {
     if (ishandactive) { return; }
     //prevent drawing again if there are cards unplayed
@@ -47,32 +48,64 @@ export function getRandomCard() {
     function renderHand(hand) {
         const container = document.getElementById("hand-container");
         container.innerHTML = "";
+
         if (hand.length === 0) {
             clearTimeout(timer);
             ishandactive = false;
             container.style.display = "none";
+
             const cardCanvas = document.querySelector("canvas");
-            if (cardCanvas) {
-                cardCanvas.focus();
-            } return;
+            if (cardCanvas) cardCanvas.focus();
+
+            return;
         }
-        container.style.display = "flex"; //ltr changes to none
-        //Card hand stuff
+
+        container.style.display = "flex";
+
         hand.forEach((card, index) => {
             const cardE = document.createElement("div");
             cardE.className = "card";
-            cardE.innerHTML = `
-        <div>
-            <h3 class="name">${card.name}</h3>
-            <p class="desc">${card.desc}</p>
-        </div>
-        `;
-            //Revert to Kaplay canvas after all cards are played
-            cardE.addEventListener("click", () => {
-                hand.splice(index, 1);
-                renderHand(hand);
-            });
 
+            cardE.innerHTML = `
+            <div>
+                <h3 class="name">${card.name}</h3>
+                <p class="desc">${card.desc}</p>
+            </div>
+        `;
+
+            // DRAGGING
+            cardE.addEventListener("pointerdown", (e) => {
+                const rect = cardE.getBoundingClientRect();
+
+                cardE.style.position = "fixed";
+                cardE.style.left = rect.left + "px";
+                cardE.style.top = rect.top + "px";
+                cardE.style.width = rect.width + "px";
+                cardE.style.height = rect.height + "px";
+                cardE.style.zIndex = 200;
+                const offsetX = e.clientX - rect.left;
+                const offsetY = e.clientY - rect.top;
+
+                document.body.appendChild(cardE);
+                cardE.setPointerCapture(e.pointerId);
+
+                cardE.onpointermove = (e) => {
+                    cardE.style.left = e.clientX - offsetX + "px";
+                    cardE.style.top = e.clientY - offsetY + "px";
+                };
+
+                cardE.onpointerup = (e) => {
+                    cardE.onpointermove = null;
+                    cardE.onpointerup = null;
+                    const playArea = window.innerHeight * 0.7;
+                    if (e.clientY < playArea) {
+                        console.log("Card played:", card.name);
+                        hand.splice(index, 1);
+                    }
+                    cardE.remove();
+                    renderHand(hand);
+                };
+            });
             container.appendChild(cardE);
         });
     }
