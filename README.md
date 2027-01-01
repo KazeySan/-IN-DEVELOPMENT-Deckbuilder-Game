@@ -1,4 +1,4 @@
-# Encore-Game-Prototype
+# The Knaves-Prototype
 Source code of the roguelike deckbuilder game Encore. Coded with KAPLAY.js, Vanilla JS, HTML and CSS. <br>
 Routine updates, demo slated for end-November 2027
 | Bullet time | Dashing |
